@@ -34,7 +34,7 @@ function svg(tag, at, ...hijos) {
 }
 const copia = x => JSON.parse(JSON.stringify(x));
 const seguro = u => /^https:\/\//.test(u || "") ? u : null;
-const fuente = i => i.asset ? "/_blob/" + encodeURIComponent(i.asset) : /^img\/[\w.-]+$/.test(i.src || "") ? i.src : "";
+const fuente = i => i.asset ? "/_blob/" + encodeURIComponent(i.asset) : /^(img|\.\.\/carga\/[\w-]+)\/[\w.-]+$/.test(i.src || "") ? i.src : "";
 
 function icono(o) {
   const p = o.planta;
@@ -507,7 +507,25 @@ async function conecta() {
   assets = await window.claude.use("assets");
   if (assets && listo) $("#barra").hidden = false;
 }
-fetch("datos/linea.json",{cache:"no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+// lo que se carga en la carpeta de Drive entra tambien en la linea, en su anio
+function suma(d, c) {
+  if (!c) return;
+  const T = { a: "proceso", d: "lapiz", p: "planta", m: "render", o: "proceso", h: "obra" };
+  const pone = (o, l) => {
+    for (const [src, t, pie, w, hh, anio] of l) {
+      const a = anio || o.etapas.at(-1)?.anio || null;
+      o.imagenes.push({ src: "../" + src, tipo: T[t] || "obra", anio: a, pie, w, h: hh });
+      if (a && !o.etapas.some(e => e.anio === a)) o.etapas.push({ anio: a, que: "" });
+    }
+  };
+  for (const id in c.obras || {}) { const o = d.obras.find(o => o.id === id); if (o) { o.imagenes = o.imagenes || []; pone(o, c.obras[id].docs); if (c.obras[id].texto) o.texto = c.obras[id].texto; } }
+  for (const n of c.nuevas || []) {
+    if (d.obras.some(o => o.id === n.id)) continue;
+    const o = { id: n.id, nombre: n.n, serie: n.sec === "mi-lugar" ? "Mi Lugar" : n.g || "Otras", construida: n.sec !== "proyectos", etapas: n.y.map(a => ({ anio: a, que: "" })), usa: "propio", texto: n.texto || "", imagenes: [] };
+    pone(o, n.docs); d.obras.push(o);
+  }
+}
+fetch("datos/linea.json",{cache:"no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(async d => { try { suma(d, await fetch("../carga.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null)); } catch {} return d; }).then(d => {
   base = d; pinta(); llega();
   if (location.hash.startsWith("#obra-")) abre(location.hash.slice(6));
   else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
