@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Surtectura en el tiempo</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..700;1,400..700&family=Archivo:wdth,wght@75..125,400..850&display=swap">
+<link rel="stylesheet" href="css/linea.css">
+</head>
+<body>
+<a class="salto" href="#tiempo">Ir a las obras</a>
+<header class="cabeza">
+  <img src="img/logo.png" width="64" height="64" alt="Logo de Surtectura">
+  <p class="estudio">Estudio Surtectura<br>Juan Patricio Addesso, arquitecto</p>
+  <h1>Lugares en permanente construcción</h1>
+  <p class="bajada">Obras, proyectos y pensamiento, desde la primera obra hasta hoy. Cada obra vuelve a aparecer en los años en que siguió creciendo.</p>
+</header>
+<section class="corte" aria-label="Línea de tiempo por año">
+  <div class="tira" id="tira" tabindex="0"></div>
+  <ul class="leyenda">
+    <li><i class="m empieza"></i>Empieza</li>
+    <li><i class="m sigue"></i>Sigue</li>
+    <li><i class="m papel"></i>Sin construir</li>
+    <li><i class="m idea"></i>Actividad</li>
+  </ul>
+</section>
+<nav class="filtros" id="filtros" aria-label="Filtrar"></nav>
+<div id="panel" class="panel" hidden></div>
+<main id="tiempo"><p class="espera" id="espera">Cargando las obras…</p></main>
+<section class="manifiesto" id="manifiesto"></section>
+<footer class="pie">
+  <p>Chacabuco 554, San Andrés de Giles, Buenos Aires</p>
+  <ul>
+    <li><a href="https://www.surtectura.ar">surtectura.ar</a></li>
+    <li><a href="mailto:surtectura@gmail.com">surtectura@gmail.com</a></li>
+    <li><a href="https://wa.link/58ilxs">WhatsApp</a></li>
+    <li><a href="https://www.instagram.com/surtectura.s/">Instagram</a></li>
+    <li><a href="https://www.youtube.com/channel/UCU-Upg-fHky9UhL9dJUcbKw">YouTube</a></li>
+    <li><a href="https://open.spotify.com/show/6XBA2hE2Hd4yZNisdPLKgI">Spotify</a></li>
+  </ul>
+</footer>
+<div class="barra" id="barra" hidden><span id="estado" role="status"></span><button type="button" id="editar">Editar</button></div>
+<dialog id="ficha" aria-labelledby="ficha-titulo"></dialog>
+<script src="js/linea.js"></script>
+</body>
+</html>
