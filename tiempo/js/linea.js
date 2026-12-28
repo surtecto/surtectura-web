@@ -454,7 +454,7 @@ async function conecta() {
   assets = await window.claude.use("assets");
   if (assets && listo) $("#barra").hidden = false;
 }
-fetch("datos/linea.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+fetch("datos/linea.json",{cache:"no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   base = d; pinta();
   if (location.hash.startsWith("#obra-")) abre(location.hash.slice(6));
   else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
