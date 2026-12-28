@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
+<script>
+/* En Google Sites, el teléfono recibe la página con ancho de computadora y más alta que la pantalla.
+   Acá se la vuelve a su tamaño real: la web se abre adentro de un marco del ancho del teléfono, agrandado. */
+(()=>{let dentro=false;try{dentro=parent!==self&&parent.location.host===location.host}catch{}
+if(self===top||dentro||!/github\.io$/.test(location.hostname)||!matchMedia('(pointer:coarse)').matches)return;
+document.write('<body style="margin:0;overflow:hidden;background:#2F3940"><plaintext style="display:none">');
+const f=document.createElement('iframe');f.src=location.href;f.title='Surtectura.s';f.allow='autoplay; fullscreen; encrypted-media';f.style.cssText='position:fixed;left:0;top:0;border:0;transform-origin:0 0';
+let visto=1e9;const mide=()=>{const W=innerWidth,H=innerHeight,a=W>H,s=[screen.width,screen.height],sw=Math.min(a?Math.max(...s):Math.min(...s),outerWidth||1e9);
+let k=Math.max(1,W/sw);if(H/W>1.65&&W>600)k=Math.max(k,W/412);if(k<1.12)k=1;
+const h=Math.min(H-56*k,visto>H*.5?visto:1e9);f.style.width=W/k+'px';f.style.height=h/k+'px';f.style.transform=k>1?`scale(${k})`:''};
+mide();document.body.append(f);addEventListener('resize',mide);
+new IntersectionObserver(e=>{const r=e[e.length-1].intersectionRect;if(r.height){visto=r.bottom;mide()}},{threshold:Array.from({length:41},(_,i)=>i/40)}).observe(Object.assign(document.body.appendChild(document.createElement('div')),{style:'position:fixed;inset:0;pointer-events:none;z-index:-1'}))
+})()
+</script>
 <title>Surtectura.s</title>
 <meta name="claude:search" content="Sitio de arquitectura Surtectura.s como un territorio que se recorre arrastrando: una pampa dibujada a lápiz que toma color, viento, lluvia y noche. Entre el campo y el pueblo aparecen obras, proyectos, textos y conversaciones dentro de lentes circulares. Mapa explorable, portfolio, arquitectura pampeana.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -379,7 +393,7 @@ nav button:hover,nav [aria-current]{background:#fff;color:var(--t)}
 @media(max-height:500px) and (min-width:560px){#mundo #tit h1{font-size:min(6.6vw,15vh)}#mundo #gru i,#mundo #otro i{width:44px;height:44px}}
 </style>
 <script>if(self!==top&&/github\.io$/.test(location.hostname))document.documentElement.classList.add('gs')</script>
-<style>.gs #mundo #abajo{padding-left:68px}@media(max-width:1000px) and (min-height:501px){.gs #mundo #abajo{padding-left:clamp(12px,2vw,26px);padding-bottom:50px}.gs #mundo #tit{margin-bottom:36px}.gs #enviv{height:calc(100svh - 138px)}}@media(hover:hover) and (max-width:700px){#mundo #abajo,.gs #mundo #abajo{padding-left:26px;gap:12px}#mundo #abajo #otro{flex:0 0 52px;min-width:52px}}</style>
+<style>.gs #mundo #abajo{padding-left:68px}@media(max-width:1000px) and (min-height:501px){.gs #mundo #abajo{padding-left:clamp(12px,2vw,26px);padding-bottom:50px}.gs #mundo #tit{margin-bottom:36px}.gs #enviv{height:calc(100svh - 138px)}}@media(hover:hover) and (max-width:700px){#mundo #abajo,.gs #mundo #abajo{padding-left:26px;gap:12px}#mundo #abajo #otro{flex:0 0 52px;min-width:52px}}</style><style>@media(pointer:coarse) and (max-width:700px){.gs #mundo .d i{width:52px;height:52px}.gs #mundo .d svg{width:31px;height:31px}.gs #mundo #gru i{width:58px;height:58px}.gs #mundo #otro i{width:60px;height:60px}.gs #mundo #otro svg{width:37px;height:37px}.gs #mundo .cie{height:52px;border-radius:26px}.gs #mundo .d span,.gs #mundo #otro span::after{font-size:15px}}</style>
 </head>
 <body>
 <main id="mundo" class="con" aria-label="Territorio de Surtectura: arrastrá para recorrerlo">
