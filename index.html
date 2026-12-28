@@ -439,7 +439,7 @@ nav button:hover,nav [aria-current]{background:#fff;color:var(--t)}
 </main>
 <div id="hoja" role="dialog" aria-modal="true" aria-label="Lugar" tabindex="-1"></div>
 <div id="ind" role="dialog" aria-modal="true" aria-label="Índice"><div class="cab"><img src="img/logo.png" alt="" width="66" height="66"><button class="d cer" id="cierraind"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 13l22 22M35 13 13 35"/></svg></i><span>Cerrar</span></button></div><div class="co" id="indc"></div></div>
-<script src="lentes.js"></script><script src="datos.js"></script><script src="documentos.js"></script><script src="suelo.js"></script>
+<script src="lentes.js"></script><script src="datos.js"></script><script src="documentos.js"></script><script src="figuras.js"></script><script src="suelo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),im=n=>(window.LEN||{})[n]||`img/${n}.jpg`,R=matchMedia('(prefers-reduced-motion:reduce)');
@@ -468,7 +468,7 @@ O.forEach(o=>{const e=document.createElement(o.ext?'a':'button');e.className='lu
 const f=o.s=='logo'?'img/logo.png':im(o.s),b=o.b&&!o.b.startsWith('s-')?o.b:o.a&&!o.a.startsWith('s-')?o.a:'';
 e.innerHTML=`<i><img src="${f}" alt="" loading="lazy">${b?`<img class="b" src="${im(b)}" alt="" loading="lazy">`:''}</i><b>${o.n}${o.sec=='proyectos'?'<small>proyecto</small>':o.sec=='obras'?'<small>obra</small>':''}</b>`;if(o.id=='textos')e.querySelector('i').insertAdjacentHTML('afterend','<svg class="ren" viewBox="0 0 200 150" aria-hidden="true"><text x="104" y="6" font-size="23">campaña</text><text x="50" y="39" font-size="35">viento</text><text x="146" y="34" font-size="27">ombú</text><text class="am" x="100" y="78" font-size="46">querencia</text><text x="46" y="109" font-size="28">huella</text><text x="140" y="113" font-size="37">rancho</text><text x="82" y="139" font-size="28">sendas</text></svg>');
 e.setAttribute('aria-label',o.n);e.onclick=v=>{if(movio){v.preventDefault();return}if(sel&&v.detail&&afuera(e))return v.preventDefault(),tapar();if(!o.ext)abrir(o)};e.onfocus=()=>{if(!sel&&e.matches(':focus-visible'))volar(o.x,o.Y+40,Math.max(E.z,.8))};o.e=e;L.append(e);if(vistos.has(o.id)){e.classList.add('v');suelo?.pisar(o.x,o.Y,520,1)}});
-suelo?.pisar(1760,-980,720,1);
+suelo?.pisar(1760,-980,720,1);suelo?.poblar(O);
 const mide=()=>{W=innerWidth;H=innerHeight;const c=$('#suelo');E.esc=Math.min(devicePixelRatio||1,1.25)*(W*H>1.4e6?.7:.85);c.width=W*E.esc;c.height=H*E.esc;const a=$('#aire');a.width=W;a.height=H;const v=$('#velo');v.width=W;v.height=H};mide();addEventListener('resize',()=>{mide();if(sel)colocar()});
 const lim=()=>{E.x=Math.max(-3000,Math.min(3000,E.x));E.y=Math.max(-2050,Math.min(2050,E.y));E.z=Math.max(sel?.1:.22,Math.min(1.8,E.z))};
 const volar=(x,y,z,ms)=>{const d=Math.hypot(x-E.x,y-E.y);z=z*(cel&&z>.7?.86:1);if(R.matches){E.x=x;E.y=y;E.z=z;return}meta={x0:E.x,y0:E.y,z0:E.z,x,y,z,t:0,T:ms||Math.min(3600,900+d*.9),al:Math.min(.55,d/5200)}};
