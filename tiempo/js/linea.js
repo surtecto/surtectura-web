@@ -442,13 +442,25 @@ function ambiente(d) {
   else for (const e of document.querySelectorAll(".entrada")) { const l = lentes[e.id.replace(/^(\d+|sin)-/, "")], i = e.querySelector(".lente img"); if (l && i) i.src = l; }
   llega();
 }
+// se mueve solo esta pagina: scrollIntoView correria tambien la de afuera
+function hasta(a, modo = "smooth") {
+  const c = $("#filtros").offsetHeight + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--arriba")) || 0) + (window.tapa || 0);
+  scrollTo({ top: Math.max(0, a.getBoundingClientRect().top + scrollY - c - 16), behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : modo });
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest('a[href^="#"]'), a = l && "dentro" in document.documentElement.dataset && document.getElementById(l.getAttribute("href").slice(1));
+  if (a) { e.preventDefault(); hasta(a); }
+});
+// la rueda no sigue de largo hacia la pagina que la contiene
+const rueda=e=>{const y=e.deltaY;if(e.ctrlKey||!y||Math.abs(e.deltaX)>Math.abs(y)||y<0&&(window.tapa||0)>0)return;const mas=n=>y<0?n.scrollTop>0:n.scrollTop+n.clientHeight<n.scrollHeight-1;for(let n=e.target;n&&n!=document.documentElement;n=n.parentElement)if(n!=document.body&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&mas(n))return;if(getComputedStyle(document.documentElement).overflowY!='hidden'&&mas(document.scrollingElement))return;e.preventDefault()};
+if (self !== top) addEventListener('wheel',rueda,{passive:false});
 // vuelve al punto de la linea de donde se salio, o al primer anio de esa obra
 function llega() {
   if (!irA) return;
   const id = irA.replace(/^(\d+|sin)-/, ""), a = document.getElementById(irA) || [...document.querySelectorAll(".entrada")].find(e => e.id.replace(/^(\d+|sin)-/, "") === id);
   irA = "";
   if (!a) return;
-  const va = () => a.scrollIntoView({ behavior: "instant", block: "start" });
+  const va = () => hasta(a, "instant");
   va();
   // si algo de arriba termina de acomodarse, se corrige, salvo que ya este recorriendo
   let toco = false; for (const t of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(t, () => { toco = true; }, { once: true, passive: true });

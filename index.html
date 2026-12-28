@@ -24,7 +24,7 @@ new IntersectionObserver(e=>{const r=e[e.length-1].intersectionRect;if(r.height)
 <style>
 :root{color-scheme:light;--papel:#DAD7CF;--t:#1B1C1E;--p:#2F3940;--n:#E0790F;--hoja:#CCCCCC}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:var(--sigue-afuera,none)}
 body{background:#8b8f78;color:var(--t);font:400 17px/1.5 Archivo,Arial,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit}img{display:block;max-width:100%}
@@ -415,6 +415,8 @@ nav button:hover,nav [aria-current]{background:#fff;color:var(--t)}
 @media(hover:hover) and (pointer:fine){#mundo .d[aria-current] span{opacity:1;translate:-50% 0}#mundo #gru .d[aria-current] span{translate:0 -50%}}
 @media(min-width:1900px){#tapar{font-size:19px}}@media(max-width:360px){#mundo .lu.sel b{max-width:9em}}
 #ind h2 button{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;min-height:44px}#ind h2 button small{display:block;margin-top:8px;font:500 15px/1.2 Archivo,Arial,sans-serif;font-stretch:100%;letter-spacing:0;text-decoration:underline;text-underline-offset:.2em}#ind h2 button:hover{color:#F6C44A}
+#arriba,#gru,#hoja .sello,#hoja .cer,#hoja.tvh .tvb{margin-top:var(--tapa,0px)}#hoja,#ind{overscroll-behavior:var(--sigue-afuera,contain)}
+#hoja.tvh.una .tvb{box-shadow:0 -400px 0 400px var(--am);clip-path:inset(-900px 0 0)}
 /* de la obra a la deriva, y de la deriva a la obra */
 .der{display:inline-flex;align-items:center;gap:14px;margin-top:34px;min-height:56px;font-weight:700;font-size:18px;text-align:left}.der img{width:56px;height:56px;transition:rotate .9s cubic-bezier(.2,1.4,.4,1)}.der:hover img{rotate:24deg}.der span{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:2px}
 #hoja.tvh.una #enviv{position:absolute;inset:0;height:auto}
@@ -670,6 +672,12 @@ t.addEventListener('mouseover',e=>ma(e,true));t.addEventListener('mouseout',e=>m
 addEventListener('resize',traza);traza();if(deT!=null){t.scrollLeft=deT;deT=null;ve()}document.fonts?.ready.then(traza);setTimeout(traza,1000)};
 const HJ=$('#hoja');let vuelta;
 let deT=null,deO=null;
+// dentro de Google Sites la página de afuera también se corre y tapa lo de arriba:
+// se evita que la rueda siga de largo, y si igual queda corrida, la barra baja hasta donde se ve
+const rueda=e=>{const y=e.deltaY;if(e.ctrlKey||!y||Math.abs(e.deltaX)>Math.abs(y)||y<0&&(window.tapa||0)>0)return;const mas=n=>y<0?n.scrollTop>0:n.scrollTop+n.clientHeight<n.scrollHeight-1;for(let n=e.target;n&&n!=document.documentElement;n=n.parentElement)if(n!=document.body&&/auto|scroll/.test(getComputedStyle(n).overflowY)&&mas(n))return;if(getComputedStyle(document.documentElement).overflowY!='hidden'&&mas(document.scrollingElement))return;e.preventDefault()};
+addEventListener('wheel',rueda,{passive:false});
+const tapado=()=>{const w=$('#enviv iframe')?.contentWindow;try{if(w){w.tapa=window.tapa;const s=w.document.documentElement.style;s.setProperty('--tapa',window.tapa+'px');s.setProperty('--sigue-afuera',window.tapa?'auto':'contain')}}catch{}};
+window.tapa=0;if(self!=top)new IntersectionObserver(l=>{const q=l[l.length-1].intersectionRect;if(!q.height)return;const t=Math.max(0,Math.min(H*.6,Math.round(q.top)));if(t==window.tapa)return;window.tapa=t;document.documentElement.style.setProperty('--tapa',t+'px');document.documentElement.style.setProperty('--sigue-afuera',t?'auto':'contain');tapado()},{threshold:Array.from({length:201},(_,i)=>i/200)}).observe(Object.assign(document.body.appendChild(document.createElement('div')),{style:'position:fixed;inset:0;pointer-events:none;visibility:hidden;z-index:-1'}));
 // línea de deriva: la web «Surtectura en el tiempo», viva. Dentro de Claude se muestra la original, siempre al día;
 // en el sitio publicado se muestra su copia, que va en la carpeta tiempo/. Si no hay ninguna, queda el enlace.
 const DERIVA='tiempo/index.html';let viva=null;const suelta=()=>{try{viva?.remove?.()}catch{}viva=null};
@@ -685,7 +693,7 @@ const tierra=()=>{try{suelo.pinta(E);const a=$('#suelo'),c=document.createElemen
 const deriva=async()=>{const c=$('#enviv');if(!c)return;const am={...tono(),campo:O.filter(o=>o.y?.length).map(o=>o.id),proyectos:O.filter(o=>o.sec=='proyectos').map(o=>o.id),ir:deT||''};deT=null;HJ.style.setProperty('--am',am.fondo);HJ.style.setProperty('--am2',am.papel);const sigue=()=>c.isConnected&&abierto?.o.id=='tiempo';
 if(window.claude?.use){try{const em=await window.claude.use('embed');if(em?.render&&sigue()){const v=await em.render(c,{server:'Artifacts',tool:'render_artifact',input:{slug:DERIVA,input:am},theme:'dark'});if(sigue()){viva=v;v?.onMessage?.(oye)}else v?.remove?.();return}}catch(e){console.warn(e)}}
 let hay=false;try{hay=(await fetch('tiempo/index.html',{method:'HEAD'})).ok}catch{}if(!sigue())return;
-if(hay){c.innerHTML='<iframe src="tiempo/index.html" title="Surtectura en el tiempo"></iframe>';const f=c.firstChild;HJ.classList.add('una');const ti=tierra();f.onload=async()=>{const w=f.contentWindow;w.ambiente?.({...am,arriba:HJ.querySelector('.tvb').offsetHeight,tierra:ti});const l=await lentes();if(f.isConnected)w.ambiente?.({...am,ir:'',lentes:l})};return}
+if(hay){c.innerHTML='<iframe src="tiempo/index.html" title="Surtectura en el tiempo"></iframe>';const f=c.firstChild;HJ.classList.add('una');const ti=tierra();f.onload=async()=>{const w=f.contentWindow;tapado();w.ambiente?.({...am,arriba:HJ.querySelector('.tvb').offsetHeight,tierra:ti});const l=await lentes();if(f.isConnected)w.ambiente?.({...am,ir:'',lentes:l})};return}
 c.innerHTML=`<p>La línea de deriva se ve en su propia página: <a href="${DERIVA}" target="_blank" rel="noopener">abrirla</a></p>`};
 const abrir=o=>{callar();lec=null;if(abierto?.o.id=='tiempo'&&o.id!='tiempo')deT=deT??'';else if(o.id!='tiempo'&&!abierto)deT=null;HJ.classList.remove('tlh','una');HJ.classList.toggle('tvh',o.id=='tiempo');suelta();if(sel&&!o.sel)tapar(1);const[wx,wy]=donde(o),x=(wx-E.x)*E.z+W/2,y=(wy-E.y)*E.z+H/2,ya=abierto;abierto={o,x:Math.max(0,Math.min(W,x)),y:Math.max(0,Math.min(H,y)),anim:true};vistos.add(o.id);o.e.classList.add('v');vuelta=vuelta||document.activeElement;
 HJ.innerHTML=`<img class="sello" src="img/logo.png" alt=""><button class="d cer" id="volver">${dib('v',deT!=null&&o.id!='tiempo'?'Volver a la deriva':'Volver al campo')}</button>${HOJA[o.id]?HOJA[o.id]():obra(o)}${pieH(o)}`;

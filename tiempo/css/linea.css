@@ -185,7 +185,7 @@ input[type=file]{display:none}
 
 /* dentro de la web del Estudio: la misma tierra, las mismas letras y las mismas lentes que en el campo */
 [data-dentro]{--texto:"EB Garamond",Georgia,serif;--ocre:#2f3940;--sobre-ocre:#fff;--sigue:#f6c44a;--tinta:#fff;--gris:#d3d6d3;--arriba:0px;scroll-padding-top:calc(var(--arriba) + 4rem);background:var(--cal)}
-[data-dentro] body{background:none;padding-top:var(--arriba);font-size:1.3125rem;line-height:1.42}
+[data-dentro] body{background:none;padding-top:calc(var(--arriba) + var(--tapa,0px));font-size:1.3125rem;line-height:1.42}
 [data-dentro] body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--cal) 80%,transparent),color-mix(in srgb,var(--cal) 80%,transparent)),var(--tierra,none) center/cover}
 [data-dentro] .cabeza{padding-top:clamp(.75rem,2vw,1.5rem);display:block}
 [data-dentro] :is(.cabeza>img,.estudio){display:none}
@@ -194,10 +194,10 @@ input[type=file]{display:none}
 [data-dentro] :is(.anio,.col:first-child::before,.col:last-child::after){border-top-color:#e0790f}
 [data-dentro] .abajo a::before{background:#f6c44a}
 [data-dentro] .m.idea{background:#f6c44a;border-color:#2f3940}
-[data-dentro] .filtros{top:var(--arriba);background:linear-gradient(var(--cal) 70%,transparent);padding-bottom:1rem}
+[data-dentro] .filtros{top:calc(var(--arriba) + var(--tapa,0px));background:linear-gradient(var(--cal) 70%,transparent);padding-bottom:1rem}
 [data-dentro] .filtros button:hover{background:none;text-decoration:underline;text-underline-offset:.35em}
 [data-dentro] .filtros [aria-pressed=true]{background:none;color:#fff;text-decoration:underline;text-decoration-color:#e0790f;text-decoration-thickness:4px;text-underline-offset:.4em}
-[data-dentro] .anual>h2{font-weight:850;font-stretch:122%;letter-spacing:-.05em;font-size:clamp(2.2rem,4.1vw,4rem);top:calc(var(--arriba) + 5rem)}
+[data-dentro] .anual>h2{font-weight:850;font-stretch:122%;letter-spacing:-.05em;font-size:clamp(2.2rem,4.1vw,4rem);top:calc(var(--arriba) + var(--tapa,0px) + 5rem)}
 [data-dentro] .anual>h2.sin{font-size:clamp(1.4rem,2.4vw,2rem)}
 [data-dentro] .entrada{scroll-margin-top:1rem}
 [data-dentro] .nombre h3{font-weight:850;font-stretch:118%;letter-spacing:-.035em;font-size:clamp(1.6rem,2.8vw,2.4rem);line-height:1}
@@ -217,3 +217,4 @@ input[type=file]{display:none}
 @media (prefers-reduced-motion:reduce){.llega .nombre{animation:none}.lente{transition:none}}
 @media (min-width:1100px){[data-dentro] .corte{margin-top:-8rem}[data-dentro] .cabeza{position:relative;z-index:1;pointer-events:none}}
 @media (max-width:640px){[data-dentro] .arriba a{height:33px}[data-dentro] .arriba svg{width:30px;height:30px}[data-dentro] .corte{margin-top:-2.5rem}}
+[data-dentro]{overscroll-behavior:var(--sigue-afuera,contain)}
