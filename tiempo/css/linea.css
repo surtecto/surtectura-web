@@ -182,3 +182,38 @@ input[type=file]{display:none}
 @keyframes llueve{to{transform:translateY(120px)}}
 @media (prefers-reduced-motion:reduce){[data-clima=lluvia] body::after{animation:none}}
 @media print{.filtros,.barra,.flechas,.tira{display:none}}
+
+/* dentro de la web del Estudio: la misma tierra, las mismas letras y las mismas lentes que en el campo */
+[data-dentro]{--texto:"EB Garamond",Georgia,serif;--ocre:#2f3940;--sobre-ocre:#fff;--sigue:#f6c44a;--tinta:#fff;--gris:#d3d6d3;--arriba:0px;scroll-padding-top:calc(var(--arriba) + 4rem);background:var(--cal)}
+[data-dentro] body{background:none;padding-top:var(--arriba);font-size:1.3125rem;line-height:1.42}
+[data-dentro] body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--cal) 80%,transparent),color-mix(in srgb,var(--cal) 80%,transparent)),var(--tierra,none) center/cover}
+[data-dentro] .cabeza{padding-top:clamp(.75rem,2vw,1.5rem);display:block}
+[data-dentro] :is(.cabeza>img,.estudio){display:none}
+[data-dentro] .cabeza h1{font-weight:850;font-stretch:122%;letter-spacing:-.045em;line-height:.9;font-size:clamp(2rem,5vw,4.5rem);margin:0}
+[data-dentro] .bajada{font-size:1.4375rem}
+[data-dentro] :is(.anio,.col:first-child::before,.col:last-child::after){border-top-color:#e0790f}
+[data-dentro] .abajo a::before{background:#f6c44a}
+[data-dentro] .m.idea{background:#f6c44a;border-color:#2f3940}
+[data-dentro] .filtros{top:var(--arriba);background:linear-gradient(var(--cal) 70%,transparent);padding-bottom:1rem}
+[data-dentro] .filtros button:hover{background:none;text-decoration:underline;text-underline-offset:.35em}
+[data-dentro] .filtros [aria-pressed=true]{background:none;color:#fff;text-decoration:underline;text-decoration-color:#e0790f;text-decoration-thickness:4px;text-underline-offset:.4em}
+[data-dentro] .anual>h2{font-weight:850;font-stretch:122%;letter-spacing:-.05em;font-size:clamp(2.2rem,4.1vw,4rem);top:calc(var(--arriba) + 5rem)}
+[data-dentro] .anual>h2.sin{font-size:clamp(1.4rem,2.4vw,2rem)}
+[data-dentro] .entrada{scroll-margin-top:1rem}
+[data-dentro] .nombre h3{font-weight:850;font-stretch:118%;letter-spacing:-.035em;font-size:clamp(1.6rem,2.8vw,2.4rem);line-height:1}
+[data-dentro] .nombre{gap:1.25rem}
+.lente{flex:none;width:84px;height:84px;margin:5px;padding:0;border:0;border-radius:50%;overflow:hidden;background:#dad7cf;box-shadow:0 0 0 4px #2f3940,0 0 0 6px #ffffff88,8px 10px 18px #0007;transition:scale .45s cubic-bezier(.2,1.6,.4,1)}
+.lente img{width:100%;height:100%;object-fit:cover}
+.lente:hover{scale:1.1}
+.lente.ovalo{height:66px;width:94px;margin:10px 5px;rotate:-4deg;background:#fff;box-shadow:0 0 0 6px #f6f3ec,0 0 0 8px #2f3940,8px 10px 18px #0006}
+.lente.ovalo img{filter:grayscale(1) contrast(1.15)}
+[data-dentro] .ver{font-weight:700}
+[data-dentro] .flechas button,[data-dentro] .cerrar{background:#ffffff14;border-color:#ffffff66}
+[data-dentro] .ideas{border-left-color:#e0790f}
+[data-dentro] .pie{background:none;color:#fff;border-top:1px solid #ffffff38;margin:0 var(--margen);padding:1.25rem 0 3rem}
+.llega .nombre{animation:llega 2.4s}
+@keyframes llega{0%,45%{background:color-mix(in srgb,#e0790f 45%,transparent)}}
+@media (max-width:640px){[data-dentro] .bajada{font-size:1.3125rem}.lente{width:72px;height:72px}.lente.ovalo{width:82px;height:58px}}
+@media (prefers-reduced-motion:reduce){.llega .nombre{animation:none}.lente{transition:none}}
+@media (min-width:1100px){[data-dentro] .corte{margin-top:-8rem}[data-dentro] .cabeza{position:relative;z-index:1;pointer-events:none}}
+@media (max-width:640px){[data-dentro] .arriba a{height:33px}[data-dentro] .arriba svg{width:30px;height:30px}[data-dentro] .corte{margin-top:-2.5rem}}

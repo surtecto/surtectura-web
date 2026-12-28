@@ -9,6 +9,8 @@ const FILTROS = ["Todo", ...SERIES, "Sin construir", "Actividad"];
 let base = null, cambiosObra = {}, cambiosAct = {}, cambioPortada = null;
 let filtro = "Todo", editando = false, abierta = null;
 let db = null, assets = null, listo = false;
+// cuando se ve dentro de la web del Estudio: que obras estan en el campo, sus lentes y a cual volver
+let campo = new Set(), enProyecto = new Set(), lentes = {}, irA = "", incrustada = null;
 
 /* ---------- ayudas ---------- */
 // crea un elemento; el texto siempre entra como texto, nunca como HTML
@@ -134,13 +136,23 @@ function galeria(imgs, nombre) {
   return h("div", { class: "galeria" }, tira, f);
 }
 
+// el lugar de la obra en el campo: la misma lente que se ve alla
+function lente(o) {
+  const l = lentes[o.id], f = l || (i => i && fuente(i))([...o.imagenes].reverse().find(i => i.tipo === "obra") || o.imagenes.at(-1));
+  return h("button", { type: "button", class: "lente" + (enProyecto.has(o.id) ? " ovalo" : ""), "aria-label": `Ver ${o.nombre} en el campo`, onclick: ev => alCampo(o.id, ev) }, f ? h("img", { src: f, alt: "" }) : icono(o));
+}
+function alCampo(id, ev) {
+  const m = { surtectura: "abre", id, desde: ev.target.closest(".entrada")?.id || "" };
+  if (incrustada?.emit) incrustada.emit(m); else if (parent !== self) parent.postMessage(m, location.origin);
+}
+
 function entrada(o, e) {
   const primera = o.etapas[0] === e, imgs = o.imagenes.filter(i => etapaDe(o, i) === e.anio);
   const otras = o.etapas.filter(x => x !== e).map(x => x.anio);
   const cuando = o.mezcla ? "" : !primera ? !o.etapas[0].anio ? "" : "Empezó en " + o.etapas[0].anio : otras.length ? "Sigue en " + enlista(otras) : o.construida ? "" : "Sin construir";
   const f = editando && primera ? faltas(o) : [];
   return h("article", { class: "entrada" + (primera ? "" : " sigue") + (o.construida ? "" : " papel"), id: `${e.anio || "sin"}-${o.id}` },
-    h("header", { class: "nombre" }, icono(o), h("div", {},
+    h("header", { class: "nombre" }, campo.has(o.id) && !editando ? lente(o) : icono(o), h("div", {},
       h("h3", {}, o.nombre),
       h("p", {}, e.que ? h("span", { class: "q" }, e.que) : h("span", { class: "q" }, primera ? "" : "La obra sigue"), cuando ? (e.que || !primera ? ". " : "") + cuando : ""))),
     galeria(imgs, o.nombre),
@@ -150,6 +162,7 @@ function entrada(o, e) {
     h("div", { class: "fila" },
       editando
         ? h("button", { type: "button", class: "suave", style: "margin-top:.9rem", onclick: () => abre(o.id) }, "Editar " + o.nombre)
+        : campo.has(o.id) ? h("button", { type: "button", class: "ver", onclick: ev => alCampo(o.id, ev) }, `Ver ${o.nombre} en el campo`)
         : (o.etapas.length > 1 && o.imagenes.length > imgs.length) && h("button", { type: "button", class: "ver", onclick: () => abre(o.id) }, o.mezcla ? "Ver todo junto" : `Ver ${o.nombre} completa`)));
 }
 
@@ -413,9 +426,37 @@ function ambiente(d) {
   r.dataset.theme = "dark";
   for (const [v, c] of [["--cal", d.fondo], ["--papel", d.papel], ["--raya", d.raya]]) if (color(c)) r.style.setProperty(v, c);
   r.dataset.clima = ["bruma", "lluvia"].includes(d.clima) ? d.clima : "despejado";
+  if (!Array.isArray(d.campo)) return;
+  if (!("dentro" in r.dataset)) {
+    r.dataset.dentro = "";
+    document.head.append(h("link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap" }));
+  }
+  if (+d.arriba) r.style.setProperty("--arriba", Math.min(200, +d.arriba) + "px");
+  if (/^data:image\/jpeg;base64,[\w+/=]+$/.test(d.tierra)) r.style.setProperty("--tierra", `url(${d.tierra})`);
+  if (d.lentes) for (const id in d.lentes) if (/^data:image\/jpeg;base64,[\w+/=]+$/.test(d.lentes[id])) lentes[id] = d.lentes[id];
+  if (/^[\w-]{1,60}$/.test(d.ir)) irA = d.ir;
+  const nueva = campo.size !== d.campo.length;
+  campo = new Set(d.campo.map(String)); enProyecto = new Set((d.proyectos || []).map(String));
+  if (!base || editando) return;
+  if (nueva) pinta();
+  else for (const e of document.querySelectorAll(".entrada")) { const l = lentes[e.id.replace(/^(\d+|sin)-/, "")], i = e.querySelector(".lente img"); if (l && i) i.src = l; }
+  llega();
+}
+// vuelve al punto de la linea de donde se salio, o al primer anio de esa obra
+function llega() {
+  if (!irA) return;
+  const id = irA.replace(/^(\d+|sin)-/, ""), a = document.getElementById(irA) || [...document.querySelectorAll(".entrada")].find(e => e.id.replace(/^(\d+|sin)-/, "") === id);
+  irA = "";
+  if (!a) return;
+  const va = () => a.scrollIntoView({ behavior: "instant", block: "start" });
+  va();
+  // si algo de arriba termina de acomodarse, se corrige, salvo que ya este recorriendo
+  let toco = false; for (const t of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(t, () => { toco = true; }, { once: true, passive: true });
+  for (const ms of [350, 1100]) setTimeout(() => { if (!toco && a.isConnected) va(); }, ms);
+  a.classList.add("llega");
 }
 window.ambiente = ambiente;
-window.claude?.use("embed").then(e => { if (!e) return; ambiente(e.input?.()); e.onInput?.(ambiente); }).catch(() => {});
+window.claude?.use("embed").then(e => { if (!e) return; incrustada = e; ambiente(e.input?.()); e.onInput?.(ambiente); }).catch(() => {});
 
 /* ---------- arranque ---------- */
 $("#editar").addEventListener("click", () => {
@@ -455,7 +496,7 @@ async function conecta() {
   if (assets && listo) $("#barra").hidden = false;
 }
 fetch("datos/linea.json",{cache:"no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-  base = d; pinta();
+  base = d; pinta(); llega();
   if (location.hash.startsWith("#obra-")) abre(location.hash.slice(6));
   else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   return conecta();
