@@ -1,33 +1,9 @@
 {
- "obras": {
-  "pampa-1": {
-   "docs": [
-    [
-     "carga/pampa-1/10IiNwRzEN89zIuBhl.jpg",
-     "h",
-     "Prueba de carga 2026",
-     1200,
-     803,
-     2026
-    ]
-   ]
-  }
- },
+ "obras": {},
  "nuevas": [],
  "textos": [],
  "videos": [],
  "avisos": [],
- "archivos": {
-  "10IiNwRzEN89zIuBhlWSeKtiOVQBiqWBq": {
-   "img": [
-    {
-     "src": "carga/pampa-1/10IiNwRzEN89zIuBhl.jpg",
-     "w": 1200,
-     "h": 803
-    }
-   ],
-   "fecha": null
-  }
- },
- "fecha": "2026-12-28T23:19"
+ "archivos": {},
+ "fecha": "2026-12-28T23:20"
 }

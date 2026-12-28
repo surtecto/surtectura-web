@@ -1,1 +1,1 @@
-window.CARGA={"obras":{"pampa-1":{"docs":[["carga/pampa-1/10IiNwRzEN89zIuBhl.jpg","h","Prueba de carga 2026",1200,803,2026]]}},"nuevas":[],"textos":[],"videos":[],"avisos":[],"fecha":"2026-12-28T23:19"};
+window.CARGA={"obras":{},"nuevas":[],"textos":[],"videos":[],"avisos":[],"fecha":"2026-12-28T23:20"};
