@@ -1,11 +1,14 @@
 """Carga desde Drive: una carpeta por sección, una por obra, y adentro las fotos y los planos.
 Escribe carga/ (imágenes ya achicadas), carga.js (la lee la web) y carga.json (la lee la Deriva)."""
-import html, io, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.request, zipfile
+import hashlib, html, io, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.request, zipfile
 from datetime import datetime, timedelta
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.environ.get('RAIZ') or os.path.dirname(os.path.dirname(AQUI))
 CONF = json.load(open(os.path.join(AQUI, 'config.json')))
+# lo que ya estaba en la web, reconocido por su contenido: obra -> huella -> nombre, epígrafe, etapa
+_o = os.path.join(AQUI, 'originales.json')
+ORIG = json.load(open(_o)) if os.path.exists(_o) else {}
 LADO, PAGINAS = 1800, 12
 MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
 avisos = []
@@ -130,9 +133,12 @@ def baja(i):
 
 def procesa(i, nombre, carpeta, viejo):
     """Devuelve las imágenes de un archivo; si ya estaba bajado no lo vuelve a bajar."""
-    if i in viejo and all(os.path.exists(os.path.join(RAIZ, p['src'])) and p['src'].startswith(carpeta + '/') for p in viejo[i]['img']):
+    if i in viejo and (viejo[i].get('o') or all(os.path.exists(os.path.join(RAIZ, p['src'])) and p['src'].startswith(carpeta + '/') for p in viejo[i]['img'])):
         return viejo[i]
     datos, base, r, fecha = baja(i), f'{carpeta}/{re.sub("[^A-Za-z0-9]", "", i)[:18]}', [], None
+    o = ORIG.get(carpeta.split('/')[-1], {}).get(hashlib.sha256(datos).hexdigest()[:20])
+    if o:
+        return {'img': [{'src': o['n'], 'w': o['w'], 'h': o['h']}], 'o': 1}
     if datos[:5] == b'%PDF-':
         with tempfile.TemporaryDirectory() as t:
             open(t + '/a.pdf', 'wb').write(datos)
@@ -168,6 +174,8 @@ ORDEN = 'adpmoh'
 
 def obra(idc, carpeta, viejo, nuevo, seccion):
     s = {'docs': []}
+    sl = carpeta.split('/')[-1]
+    mios = {o['n']: o for o in ORIG.get(sl, {}).values()}
 
     def anda(c, et, nivel):
         for i, n, esc, u in sorted(lista(c), key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', llano(x[1]))]):
@@ -181,9 +189,15 @@ def obra(idc, carpeta, viejo, nuevo, seccion):
                     p = procesa(i, n, carpeta, viejo)
                     nuevo[i] = p
                     pie, a = pie_y_fecha(n, p.get('fecha'))
-                    k = etapa(re.sub(r'\.\w+$', '', n)) or et or ('p' if p.get('pdf') else 'd' if seccion == 'proyectos' else 'h')
+                    og = mios.get(p['img'][0]['src']) if p.get('o') else None
+                    if og:
+                        a = None
+                        if n == og['f']:
+                            pie = og['pie']
+                    num = re.match(r'(\d{1,3})[\s.)-]', n)
+                    k = et or etapa(re.sub(r'\.\w+$', '', n)) or (og and og['e']) or ('p' if p.get('pdf') else 'd' if seccion == 'proyectos' else 'h')
                     for q, im in enumerate(p['img'], 1):
-                        s['docs'].append([im['src'], k, pie + (f', lámina {q}' if len(p['img']) > 1 else ''), im['w'], im['h'], a])
+                        s['docs'].append([im['src'], k, pie + (f', lámina {q}' if len(p['img']) > 1 else ''), im['w'], im['h'], a, 1 if og else 0, (0, int(num[1])) if num else (1, a or 0)])
                     if re.search(r'(^|-)(portada|lente|tapa)(-|$)', llano(n)) and p['img']:
                         s['portada'] = p['img'][0]['src']
                         limpio = re.sub(r'(?i)\b(portada|lente|tapa)\b[\s,.-]*', '', pie).strip()
@@ -196,7 +210,19 @@ def obra(idc, carpeta, viejo, nuevo, seccion):
                 avisos.append(f'{n}: no se pudo cargar ({type(e).__name__})')
                 print('  !', n, repr(e))
     anda(idc, None, 0)
-    s['docs'].sort(key=lambda d: (ORDEN.index(d[1]), d[5] or 0))
+    s['docs'].sort(key=lambda d: (ORDEN.index(d[1]), d[7]))
+    s['docs'] = [d[:7] for d in s['docs']]
+    tengo = {d[0] for d in s['docs'] if d[6]}
+    if mios:
+        print(f'    originales: {len(tengo)} de {len(mios)}')
+    if sl in CONF.get('completas', []):
+        if s['docs']:
+            s['completo'] = 1                                  # esta obra se arma sólo con lo que hay en Drive
+            s['fuera'] = sorted({u for n, o in mios.items() if n not in tengo for u in o.get('l', [])} - {u for n, o in mios.items() if n in tengo for u in o.get('l', [])})
+        else:
+            avisos.append(f'{sl}: la carpeta está vacía, así que quedó como estaba')
+    else:
+        s['docs'] = [d for d in s['docs'] if not d[6]]         # todavía no se pasó: lo que ya está en la web no se repite
     return s
 
 
@@ -231,7 +257,10 @@ def main():
             if not s['docs'] and not s.get('texto'):
                 continue
             if sl in conocidas.values():
-                C['obras'][sl] = s
+                if sl in C['obras']:                            # dos carpetas con el mismo nombre se suman
+                    C['obras'][sl]['docs'] += s['docs']
+                else:
+                    C['obras'][sl] = s
             elif not s['docs']:
                 avisos.append(f'{nom}: aparece cuando tenga al menos una imagen')
             else:

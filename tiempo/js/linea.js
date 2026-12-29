@@ -512,13 +512,14 @@ function suma(d, c) {
   if (!c) return;
   const T = { a: "proceso", d: "lapiz", p: "planta", m: "render", o: "proceso", h: "obra" };
   const pone = (o, l) => {
-    for (const [src, t, pie, w, hh, anio] of l) {
+    for (const [src, t, pie, w, hh, anio, ya] of l) {
+      if (ya) continue;
       const a = anio || o.etapas.at(-1)?.anio || null;
       o.imagenes.push({ src: "../" + src, tipo: T[t] || "obra", anio: a, pie, w, h: hh });
       if (a && !o.etapas.some(e => e.anio === a)) o.etapas.push({ anio: a, que: "" });
     }
   };
-  for (const id in c.obras || {}) { const o = d.obras.find(o => o.id === id); if (o) { o.imagenes = o.imagenes || []; pone(o, c.obras[id].docs); if (c.obras[id].texto) o.texto = c.obras[id].texto; } }
+  for (const id in c.obras || {}) { const o = d.obras.find(o => o.id === id); if (o) { o.imagenes = (o.imagenes || []).filter(i => !(c.obras[id].fuera || []).includes(i.src)); pone(o, c.obras[id].docs); if (c.obras[id].texto) o.texto = c.obras[id].texto; } }
   for (const n of c.nuevas || []) {
     if (d.obras.some(o => o.id === n.id)) continue;
     const o = { id: n.id, nombre: n.n, serie: n.sec === "mi-lugar" ? "Mi Lugar" : n.g || "Otras", construida: n.sec !== "proyectos", etapas: n.y.map(a => ({ anio: a, que: "" })), usa: "propio", texto: n.texto || "", imagenes: [] };
